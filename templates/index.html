@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DiabetesCheck - Prediksi Risiko Diabetes</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #050a18;
+            --card: rgba(255,255,255,0.03);
+            --card-border: rgba(255,255,255,0.06);
+            --glass: rgba(255,255,255,0.05);
+            --text: #f0f4ff;
+            --text2: #8b95b0;
+            --text3: #4a5270;
+            --accent1: #7c3aed;
+            --accent2: #2dd4bf;
+            --accent3: #f472b6;
+            --accent4: #38bdf8;
+            --green: #22c55e;
+            --yellow: #fbbf24;
+            --red: #f43f5e;
+            --r: 20px;
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ── Animated mesh background ── */
+        .bg-mesh {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .bg-mesh .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.2;
+        }
+        .bg-mesh .orb:nth-child(1) {
+            width: 500px; height: 500px;
+            background: var(--accent1);
+            top: -10%; left: -5%;
+            animation: orbit1 22s ease-in-out infinite;
+        }
+        .bg-mesh .orb:nth-child(2) {
+            width: 400px; height: 400px;
+            background: var(--accent2);
+            bottom: -10%; right: -5%;
+            animation: orbit2 18s ease-in-out infinite;
+        }
+        .bg-mesh .orb:nth-child(3) {
+            width: 350px; height: 350px;
+            background: var(--accent3);
+            top: 40%; left: 50%;
+            animation: orbit3 25s ease-in-out infinite;
+        }
+        .bg-mesh .orb:nth-child(4) {
+            width: 300px; height: 300px;
+            background: var(--accent4);
+            top: 10%; right: 20%;
+            animation: orbit1 30s ease-in-out infinite reverse;
+        }
+        @keyframes orbit1 {
+            0%,100% { transform: translate(0,0) scale(1); }
+            25% { transform: translate(80px,-60px) scale(1.1); }
+            50% { transform: translate(-40px,80px) scale(0.9); }
+            75% { transform: translate(60px,30px) scale(1.05); }
+        }
+        @keyframes orbit2 {
+            0%,100% { transform: translate(0,0) scale(1); }
+            33% { transform: translate(-70px,-50px) scale(1.15); }
+            66% { transform: translate(50px,40px) scale(0.95); }
+        }
+        @keyframes orbit3 {
+            0%,100% { transform: translate(0,0) scale(1); }
+            50% { transform: translate(-100px,-80px) scale(1.2); }
+        }
+
+        /* Grid pattern overlay */
+        .bg-mesh::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem 1.25rem 3rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ── HEADER ── */
+        .hero {
+            text-align: center;
+            padding: 3rem 0 2.5rem;
+            position: relative;
+        }
+        .hero .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: linear-gradient(135deg, rgba(124,58,237,0.15), rgba(45,212,191,0.1));
+            border: 1px solid rgba(124,58,237,0.2);
+            border-radius: 100px;
+            padding: 0.4rem 1rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--accent2);
+            margin-bottom: 1.5rem;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+        }
+        .hero .badge .dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--accent2);
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+        @keyframes pulse-dot {
+            0%,100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.7); }
+        }
+        .hero h1 {
+            font-size: 3.25rem;
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            margin-bottom: 1rem;
+        }
+        .hero h1 .gradient {
+            background: linear-gradient(135deg, #7c3aed, #2dd4bf, #f472b6);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient-shift 5s ease-in-out infinite;
+        }
+        @keyframes gradient-shift {
+            0%,100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        .hero .subtitle {
+            color: var(--text2);
+            font-size: 1.05rem;
+            max-width: 500px;
+            margin: 0 auto 2rem;
+            line-height: 1.65;
+        }
+
+        /* Stats chips */
+        .chips {
+            display: flex;
+            justify-content: center;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+        .chip {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.55rem 1rem;
+            background: var(--glass);
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            font-size: 0.82rem;
+            color: var(--text2);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s;
+        }
+        .chip:hover {
+            background: rgba(255,255,255,0.08);
+            border-color: rgba(255,255,255,0.12);
+            transform: translateY(-2px);
+        }
+        .chip .ci {
+            width: 28px; height: 28px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .chip .ci .material-icons-round { font-size: 16px; color: white; }
+        .chip .ci.c1 { background: linear-gradient(135deg, #7c3aed, #6d28d9); }
+        .chip .ci.c2 { background: linear-gradient(135deg, #2dd4bf, #14b8a6); }
+        .chip .ci.c3 { background: linear-gradient(135deg, #f472b6, #ec4899); }
+        .chip .ci.c4 { background: linear-gradient(135deg, #38bdf8, #0ea5e9); }
+        .chip strong { color: var(--text); font-weight: 700; }
+
+        /* ── CARDS ── */
+        .card {
+            background: var(--card);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--card-border);
+            border-radius: var(--r);
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s;
+        }
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(124,58,237,0.3), rgba(45,212,191,0.3), transparent);
+        }
+        .card:hover {
+            border-color: rgba(255,255,255,0.1);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .section-label {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.75rem;
+        }
+        .section-label .sl-icon {
+            width: 44px; height: 44px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .section-label .sl-icon .material-icons-round { font-size: 22px; color: white; }
+        .section-label .sl-icon.g1 { background: linear-gradient(135deg, #7c3aed, #a855f7); }
+        .section-label .sl-icon.g2 { background: linear-gradient(135deg, #2dd4bf, #06b6d4); }
+        .section-label .sl-icon.g3 { background: linear-gradient(135deg, #f472b6, #e879f9); }
+        .section-label h2 { font-size: 1.15rem; font-weight: 800; }
+        .section-label .sl-sub { font-size: 0.8rem; color: var(--text3); margin-top: 0.1rem; }
+
+        /* ── FORM ── */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+
+        .field { position: relative; }
+        .field label {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text2);
+            margin-bottom: 0.4rem;
+        }
+        .field label .material-icons-round { font-size: 15px; color: var(--text3); }
+        .field .input-wrap { position: relative; }
+        .field input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            padding-right: 4.5rem;
+            background: rgba(10, 15, 30, 0.6);
+            border: 1.5px solid rgba(255,255,255,0.06);
+            border-radius: 14px;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            outline: none;
+            transition: all 0.3s;
+        }
+        .field input:hover { border-color: rgba(255,255,255,0.12); }
+        .field input:focus {
+            border-color: var(--accent1);
+            box-shadow: 0 0 0 4px rgba(124,58,237,0.12), inset 0 0 20px rgba(124,58,237,0.03);
+            background: rgba(10, 15, 30, 0.9);
+        }
+        .field input::placeholder { color: var(--text3); font-weight: 400; }
+        .field .unit {
+            position: absolute;
+            right: 0.8rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--accent2);
+            background: rgba(45,212,191,0.1);
+            border: 1px solid rgba(45,212,191,0.15);
+            padding: 0.2rem 0.5rem;
+            border-radius: 8px;
+            pointer-events: none;
+        }
+
+        /* ── BUTTONS ── */
+        .btn-row { display: flex; gap: 0.75rem; margin-top: 2rem; }
+        .btn {
+            flex: 1;
+            padding: 0.9rem 1.5rem;
+            border: none;
+            border-radius: 14px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            color: white;
+            box-shadow: 0 6px 24px rgba(124,58,237,0.35);
+        }
+        .btn-primary::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, transparent, rgba(255,255,255,0.1), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .btn-primary:hover::after { opacity: 1; }
+        .btn-primary:hover {
+            box-shadow: 0 8px 32px rgba(124,58,237,0.5);
+            transform: translateY(-2px);
+        }
+        .btn-primary:active { transform: translateY(0); }
+        .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+        .btn-secondary {
+            background: rgba(255,255,255,0.04);
+            color: var(--text2);
+            border: 1px solid var(--card-border);
+        }
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.08);
+            color: var(--text);
+            transform: translateY(-2px);
+        }
+        .btn .material-icons-round { font-size: 20px; }
+
+        /* ── RESULT ── */
+        #result { display: none; }
+        #result.show { display: block; animation: resultIn 0.6s cubic-bezier(0.16,1,0.3,1); }
+        @keyframes resultIn {
+            from { opacity: 0; transform: translateY(30px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .result-content { text-align: center; }
+
+        /* Gauge ring */
+        .gauge-wrap {
+            position: relative;
+            width: 220px; height: 220px;
+            margin: 0.5rem auto 1.75rem;
+        }
+        .gauge-wrap svg {
+            width: 220px; height: 220px;
+            transform: rotate(-90deg);
+            filter: drop-shadow(0 0 20px var(--accent1));
+        }
+        .gauge-wrap .track {
+            fill: none;
+            stroke: rgba(255,255,255,0.04);
+            stroke-width: 12;
+        }
+        .gauge-wrap .progress {
+            fill: none;
+            stroke-width: 12;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1.2s cubic-bezier(0.16,1,0.3,1), stroke 0.5s;
+            filter: url(#glow);
+        }
+        .gauge-center {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .gauge-pct {
+            font-size: 3.25rem;
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            line-height: 1;
+        }
+        .gauge-sub {
+            font-size: 0.8rem;
+            color: var(--text3);
+            margin-top: 0.3rem;
+            font-weight: 500;
+        }
+
+        .result-verdict {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.01em;
+        }
+        .result-risk-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.35rem 1rem;
+            border-radius: 100px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+        .result-risk-badge .material-icons-round { font-size: 16px; }
+
+        /* Threshold bar */
+        .tbar {
+            max-width: 440px;
+            margin: 0 auto 1.75rem;
+            padding: 0 0.5rem;
+        }
+        .tbar-track {
+            height: 10px;
+            border-radius: 5px;
+            background: linear-gradient(90deg, #22c55e, #84cc16 20%, #fbbf24 40%, #f97316 60%, #f43f5e 80%, #dc2626);
+            position: relative;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+        }
+        .tbar-marker {
+            position: absolute;
+            top: -7px;
+            width: 6px; height: 24px;
+            background: white;
+            border-radius: 3px;
+            box-shadow: 0 0 12px rgba(255,255,255,0.5);
+            transition: left 1s cubic-bezier(0.16,1,0.3,1);
+        }
+        .tbar-threshold {
+            position: absolute;
+            top: -3px;
+            height: 16px;
+            width: 2px;
+            background: rgba(255,255,255,0.25);
+            border-radius: 1px;
+        }
+        .tbar-threshold::after {
+            content: 'Batas';
+            position: absolute;
+            top: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.6rem;
+            color: var(--text3);
+            white-space: nowrap;
+        }
+        .tbar-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 0.5rem;
+            font-size: 0.7rem;
+            color: var(--text3);
+            font-weight: 500;
+        }
+
+        .result-explain {
+            max-width: 540px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            padding: 1.15rem 1.5rem;
+            font-size: 0.88rem;
+            color: var(--text2);
+            line-height: 1.7;
+            text-align: left;
+        }
+        .result-explain .material-icons-round {
+            font-size: 20px;
+            vertical-align: -4px;
+            margin-right: 0.3rem;
+        }
+        .result-explain strong { color: var(--text); }
+
+        /* ── FEATURE IMPORTANCE ── */
+        .fi-list { display: flex; flex-direction: column; gap: 0.5rem; }
+        .fi-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.65rem 0.85rem;
+            border-radius: 14px;
+            transition: all 0.25s;
+        }
+        .fi-item:hover { background: rgba(255,255,255,0.03); transform: translateX(4px); }
+        .fi-medal {
+            width: 30px; height: 30px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: white;
+            flex-shrink: 0;
+        }
+        .fi-medal.gold { background: linear-gradient(135deg, #fbbf24, #f59e0b); }
+        .fi-medal.silver { background: linear-gradient(135deg, #94a3b8, #64748b); }
+        .fi-medal.bronze { background: linear-gradient(135deg, #d97706, #b45309); }
+        .fi-medal.plain { background: rgba(255,255,255,0.06); color: var(--text3); }
+        .fi-name {
+            width: 180px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text2);
+            flex-shrink: 0;
+        }
+        .fi-track {
+            flex: 1;
+            height: 10px;
+            background: rgba(255,255,255,0.04);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        .fi-fill {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 1s cubic-bezier(0.16,1,0.3,1);
+        }
+        .fi-item:nth-child(1) .fi-fill { background: linear-gradient(90deg, #7c3aed, #a855f7); }
+        .fi-item:nth-child(2) .fi-fill { background: linear-gradient(90deg, #2dd4bf, #5eead4); }
+        .fi-item:nth-child(3) .fi-fill { background: linear-gradient(90deg, #f472b6, #f9a8d4); }
+        .fi-item:nth-child(n+4) .fi-fill { background: linear-gradient(90deg, rgba(255,255,255,0.1), rgba(255,255,255,0.2)); }
+        .fi-pct {
+            width: 50px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-align: right;
+            color: var(--text);
+        }
+
+        /* ── FOOTER ── */
+        .footer {
+            text-align: center;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--card-border);
+        }
+        .footer-warn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(251,191,36,0.06);
+            border: 1px solid rgba(251,191,36,0.12);
+            border-radius: 14px;
+            padding: 0.65rem 1.15rem;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--yellow);
+            margin-bottom: 1rem;
+        }
+        .footer-warn .material-icons-round { font-size: 18px; }
+        .footer p {
+            font-size: 0.8rem;
+            color: var(--text3);
+            line-height: 1.7;
+        }
+        .footer a {
+            color: var(--accent2);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+        .footer a:hover { color: var(--accent4); text-decoration: underline; }
+
+        /* ── Spinner ── */
+        .spinner {
+            width: 18px; height: 18px;
+            border: 2.5px solid rgba(255,255,255,0.25);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.5s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            .hero h1 { font-size: 2.25rem; }
+            .chips { gap: 0.4rem; }
+            .chip { font-size: 0.75rem; padding: 0.4rem 0.75rem; }
+            .card { padding: 1.5rem; }
+            .gauge-wrap { width: 180px; height: 180px; }
+            .gauge-wrap svg { width: 180px; height: 180px; }
+            .gauge-pct { font-size: 2.5rem; }
+            .fi-name { width: 130px; font-size: 0.78rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Animated background -->
+<div class="bg-mesh">
+    <div class="orb"></div>
+    <div class="orb"></div>
+    <div class="orb"></div>
+    <div class="orb"></div>
+</div>
+
+<div class="container">
+
+    <!-- ── HERO ── -->
+    <div class="hero">
+        <div class="badge"><span class="dot"></span> Machine Learning Powered</div>
+        <h1>
+            <span class="gradient">Diabetes</span>Check
+        </h1>
+        <p class="subtitle">Analisis risiko diabetes menggunakan model Random Forest dengan akurasi tinggi berdasarkan data klinis</p>
+        <div class="chips">
+            <div class="chip">
+                <div class="ci c1"><span class="material-icons-round">auto_graph</span></div>
+                AUC <strong>{{ model_auc }}</strong>
+            </div>
+            <div class="chip">
+                <div class="ci c2"><span class="material-icons-round">track_changes</span></div>
+                Recall <strong>{{ model_recall }}</strong>
+            </div>
+            <div class="chip">
+                <div class="ci c3"><span class="material-icons-round">tune</span></div>
+                Threshold <strong>{{ threshold }}</strong>
+            </div>
+            <div class="chip">
+                <div class="ci c4"><span class="material-icons-round">storage</span></div>
+                <strong>768</strong> sampel
+            </div>
+        </div>
+    </div>
+
+    <!-- ── INPUT FORM ── -->
+    <div class="card">
+        <div class="section-label">
+            <div class="sl-icon g1"><span class="material-icons-round">edit_note</span></div>
+            <div>
+                <h2>Input Data Klinis</h2>
+                <div class="sl-sub">Isi data medis pasien untuk mendapatkan prediksi risiko</div>
+            </div>
+        </div>
+        <form id="predict-form">
+            <div class="form-grid">
+                {% set icons = {
+                    'Pregnancies': 'pregnant_woman',
+                    'Glucose': 'water_drop',
+                    'BloodPressure': 'favorite',
+                    'SkinThickness': 'straighten',
+                    'Insulin': 'vaccines',
+                    'BMI': 'monitor_weight',
+                    'DiabetesPedigreeFunction': 'family_restroom',
+                    'Age': 'cake'
+                } %}
+                {% for f in features %}
+                <div class="field">
+                    <label>
+                        <span class="material-icons-round">{{ icons[f] }}</span>
+                        {{ feature_info[f].label }}
+                    </label>
+                    <div class="input-wrap">
+                        <input type="number"
+                               id="{{ f }}" name="{{ f }}"
+                               min="{{ feature_info[f].min }}"
+                               max="{{ feature_info[f].max }}"
+                               step="{{ feature_info[f].step }}"
+                               placeholder="{{ feature_info[f].placeholder }}"
+                               required>
+                        {% if feature_info[f].unit %}
+                        <span class="unit">{{ feature_info[f].unit }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="btn-row">
+                <button type="submit" class="btn btn-primary" id="btn-predict">
+                    <span class="material-icons-round">science</span>
+                    <span id="btn-text">Analisis Risiko</span>
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="resetForm()">
+                    <span class="material-icons-round">refresh</span>
+                    Reset
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- ── RESULT ── -->
+    <div class="card" id="result">
+        <div class="section-label">
+            <div class="sl-icon g2"><span class="material-icons-round">assessment</span></div>
+            <div>
+                <h2>Hasil Analisis</h2>
+                <div class="sl-sub">Prediksi berdasarkan model dengan threshold optimal</div>
+            </div>
+        </div>
+        <div class="result-content">
+            <div class="gauge-wrap">
+                <svg viewBox="0 0 220 220">
+                    <defs>
+                        <filter id="glow">
+                            <feGaussianBlur stdDeviation="3" result="g"/>
+                            <feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge>
+                        </filter>
+                    </defs>
+                    <circle class="track" cx="110" cy="110" r="92"></circle>
+                    <circle class="progress" id="gauge-ring" cx="110" cy="110" r="92"
+                            stroke-dasharray="578" stroke-dashoffset="578"></circle>
+                </svg>
+                <div class="gauge-center">
+                    <div class="gauge-pct" id="gauge-pct">-</div>
+                    <div class="gauge-sub">probabilitas</div>
+                </div>
+            </div>
+
+            <div class="result-verdict" id="result-verdict">-</div>
+            <div id="result-risk-wrap">
+                <span class="result-risk-badge" id="result-risk-badge">
+                    <span class="material-icons-round">shield</span>
+                    <span id="risk-text">-</span>
+                </span>
+            </div>
+
+            <div class="tbar">
+                <div class="tbar-track">
+                    <div class="tbar-threshold" id="tbar-thr"></div>
+                    <div class="tbar-marker" id="tbar-marker" style="left:0%"></div>
+                </div>
+                <div class="tbar-labels">
+                    <span>0%</span>
+                    <span>Aman</span>
+                    <span>Waspada</span>
+                    <span>Bahaya</span>
+                    <span>100%</span>
+                </div>
+            </div>
+
+            <div class="result-explain" id="result-explain"></div>
+        </div>
+    </div>
+
+    <!-- ── FEATURE IMPORTANCE ── -->
+    <div class="card">
+        <div class="section-label">
+            <div class="sl-icon g3"><span class="material-icons-round">leaderboard</span></div>
+            <div>
+                <h2>Faktor Risiko Utama</h2>
+                <div class="sl-sub">Peringkat fitur berdasarkan pengaruh terhadap prediksi model</div>
+            </div>
+        </div>
+        <div class="fi-list">
+            {% set max_imp = feature_importances.values()|list|sort|last %}
+            {% set rank = namespace(n=0) %}
+            {% for name, imp in feature_importances.items()|sort(attribute='1', reverse=true) %}
+            {% set rank.n = rank.n + 1 %}
+            <div class="fi-item">
+                <div class="fi-medal {{ 'gold' if rank.n==1 else 'silver' if rank.n==2 else 'bronze' if rank.n==3 else 'plain' }}">
+                    {{ rank.n }}
+                </div>
+                <div class="fi-name">{{ feature_info[name].label }}</div>
+                <div class="fi-track">
+                    <div class="fi-fill" style="width: {{ (imp / max_imp * 100)|round(1) }}%"></div>
+                </div>
+                <div class="fi-pct">{{ "%.1f"|format(imp * 100) }}%</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- ── FOOTER ── -->
+    <div class="footer">
+        <div class="footer-warn">
+            <span class="material-icons-round">info</span>
+            Alat ini bersifat edukatif dan BUKAN pengganti diagnosis medis profesional
+        </div>
+        <p>
+            Dataset:
+            <a href="https://www.kaggle.com/datasets/uciml/pima-indians-diabetes-database" target="_blank">
+                Pima Indians Diabetes Database (Kaggle)
+            </a>
+            &mdash; 768 sampel &bull; 8 fitur klinis &bull; Random Forest Classifier
+        </p>
+    </div>
+</div>
+
+<script>
+const form = document.getElementById('predict-form');
+const resultDiv = document.getElementById('result');
+const btnPredict = document.getElementById('btn-predict');
+const btnText = document.getElementById('btn-text');
+const CIRC = 2 * Math.PI * 92; // ~578
+
+form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    btnPredict.disabled = true;
+    btnText.textContent = 'Menganalisis...';
+    const spinner = document.createElement('span');
+    spinner.className = 'spinner';
+    btnPredict.prepend(spinner);
+
+    const fd = new FormData(form);
+    const data = {};
+    for (const [k, v] of fd.entries()) data[k] = parseFloat(v);
+
+    try {
+        const res = await fetch('/predict', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data),
+        });
+        const r = await res.json();
+        if (r.error) { alert('Error: ' + r.error); return; }
+
+        resultDiv.classList.add('show');
+
+        // Gauge
+        const ring = document.getElementById('gauge-ring');
+        const offset = CIRC - (CIRC * r.probability / 100);
+        ring.style.stroke = r.risk_color;
+        ring.style.strokeDashoffset = offset;
+        ring.parentElement.parentElement.style.filter = `drop-shadow(0 0 24px ${r.risk_color}55)`;
+
+        document.getElementById('gauge-pct').textContent = r.probability + '%';
+        document.getElementById('gauge-pct').style.color = r.risk_color;
+
+        document.getElementById('result-verdict').textContent = r.label;
+        document.getElementById('result-verdict').style.color = r.risk_color;
+
+        const badge = document.getElementById('result-risk-badge');
+        badge.style.background = r.risk_color + '15';
+        badge.style.color = r.risk_color;
+        badge.style.border = `1px solid ${r.risk_color}33`;
+        document.getElementById('risk-text').textContent = 'Risiko ' + r.risk;
+
+        // Threshold bar
+        document.getElementById('tbar-marker').style.left = Math.min(r.probability, 100) + '%';
+        document.getElementById('tbar-thr').style.left = r.threshold + '%';
+
+        // Explanation (safe: no innerHTML with dynamic data)
+        const explainDiv = document.getElementById('result-explain');
+        explainDiv.textContent = '';
+        const iconEl = document.createElement('span');
+        iconEl.className = 'material-icons-round';
+        iconEl.style.color = r.risk_color;
+        iconEl.textContent = r.prediction ? 'warning' : 'check_circle';
+        explainDiv.appendChild(iconEl);
+        const msgText = r.prediction
+            ? ` Model mendeteksi probabilitas diabetes sebesar ${r.probability}% (di atas threshold ${r.threshold}%). Disarankan untuk segera melakukan pemeriksaan medis dan konsultasi dengan dokter spesialis.`
+            : ` Model mendeteksi probabilitas diabetes sebesar ${r.probability}% (di bawah threshold ${r.threshold}%). Hasil menunjukkan risiko rendah, namun tetap jaga pola hidup sehat dan lakukan check-up rutin.`;
+        explainDiv.appendChild(document.createTextNode(msgText));
+
+        resultDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (err) {
+        alert('Gagal menghubungi server: ' + err.message);
+    } finally {
+        btnPredict.disabled = false;
+        btnText.textContent = 'Analisis Risiko';
+        const sp = btnPredict.querySelector('.spinner');
+        if (sp) sp.remove();
+    }
+});
+
+function resetForm() {
+    form.reset();
+    resultDiv.classList.remove('show');
+    document.getElementById('gauge-ring').style.strokeDashoffset = CIRC;
+    document.getElementById('tbar-marker').style.left = '0%';
+}
+</script>
+</body>
+</html>
