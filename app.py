@@ -16,9 +16,9 @@ import numpy as np
 import pandas as pd
 from flask import Flask, render_template, request, jsonify
 
-# Import dari pipeline utama (satu sumber kebenaran).
-# ZERO_INVALID_COLS = daftar kolom yang nilai 0-nya tidak mungkin secara medis.
-from diabetes_pipeline import ZERO_INVALID_COLS
+# Import konstanta dari config.py (bukan diabetes_pipeline.py) agar web app
+# tidak ikut memuat library training yang berat seperti lightgbm/matplotlib.
+from config import ZERO_INVALID_COLS
 
 # Membuat instance aplikasi Flask.
 app = Flask(__name__)
@@ -133,8 +133,12 @@ def predict():
 
 
 if __name__ == "__main__":
-    # Mode lokal: cetak info model lalu jalankan server di port 5000.
+    # Mode lokal: cetak info model lalu jalankan server.
     md = _load_model()
     print(f"Model loaded: AUC={md['auc']:.3f}, Recall={md['recall']:.1%}, Threshold={md['threshold']:.3f}")
-    print("Open http://127.0.0.1:5000")
-    app.run(debug=False, port=5000)
+
+    # Platform deploy (Render/Railway/Heroku) memberi port lewat environment
+    # variable PORT dan mewajibkan bind ke 0.0.0.0, bukan 127.0.0.1.
+    port = int(os.environ.get("PORT", 5000))
+    print(f"Open http://127.0.0.1:{port}")
+    app.run(host="0.0.0.0", debug=False, port=port)

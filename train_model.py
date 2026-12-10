@@ -17,7 +17,8 @@ from sklearn.model_selection import train_test_split
 from sklearn.metrics import roc_curve, roc_auc_score, recall_score
 
 # Import dari pipeline utama (satu sumber kebenaran)
-from diabetes_pipeline import RANDOM_STATE, ZERO_INVALID_COLS, build_pipelines
+from diabetes_pipeline import RANDOM_STATE, build_pipelines
+from config import ZERO_INVALID_COLS
 
 
 def main():

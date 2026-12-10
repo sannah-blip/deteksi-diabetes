@@ -68,15 +68,14 @@ from sklearn.metrics import (                      # metrik evaluasi
 
 import lightgbm as lgb  # gradient boosting (pembanding)
 
+# Konstanta bersama dengan app.py (satu sumber kebenaran).
+from config import ZERO_INVALID_COLS
+
 # -- Config ----------------------------------------------------------
 RANDOM_STATE = 42   # seed agar hasil split & model bisa direproduksi
 TEST_SIZE = 0.20    # 20% data untuk test set
 CV_FOLDS = 5        # jumlah fold pada cross-validation
 USE_SMOTE = False   # Ubah ke True untuk mengaktifkan SMOTE
-
-# Kolom yang nilai 0-nya tidak masuk akal secara medis
-# (mis. glukosa 0 mg/dL atau tekanan darah 0 mmHg = data hilang)
-ZERO_INVALID_COLS = ["Glucose", "BloodPressure", "SkinThickness", "Insulin", "BMI"]
 
 
 # ════════════════════════════════════════════════════════════════════
