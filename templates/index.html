@@ -553,7 +553,7 @@
                 <div class="fi-row">
                     <div class="fi-name">{{ feature_info[name].label }}</div>
                     <div class="fi-bar-bg">
-                        <div class="fi-bar" style="width: {{ (imp / max_imp * 100)|round(1) }}%"></div>
+                        <div class="fi-bar" data-width="{{ (imp / max_imp * 100)|round(1) }}"></div>
                     </div>
                     <div class="fi-val">{{ "%.1f"|format(imp * 100) }}%</div>
                 </div>
@@ -581,6 +581,10 @@ const resultDiv = document.getElementById('result');
 const btnPredict = document.getElementById('btn-predict');
 const btnText = document.getElementById('btn-text');
 const CIRC = 2 * Math.PI * 82; // ~515
+
+document.querySelectorAll('.fi-bar[data-width]').forEach((el) => {
+    el.style.width = el.dataset.width + '%';
+});
 
 form.addEventListener('submit', async (e) => {
     e.preventDefault();
