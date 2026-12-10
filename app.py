@@ -72,26 +72,6 @@ def index():
     )
 
 
-@app.route("/__diag")
-def __diag():
-    """Route sementara untuk mengecek versi library di server deploy."""
-    import sys
-    import sklearn
-    info = {
-        "python": sys.version,
-        "sklearn": sklearn.__version__,
-        "numpy": np.__version__,
-        "pandas": pd.__version__,
-        "joblib": joblib.__version__,
-    }
-    try:
-        _load_model()
-        info["model"] = "ok"
-    except Exception as e:
-        info["model"] = f"{type(e).__name__}: {e}"
-    return jsonify(info)
-
-
 @app.route("/predict", methods=["POST"])
 def predict():
     """Menerima data form (JSON), mengembalikan probabilitas & kategori risiko."""

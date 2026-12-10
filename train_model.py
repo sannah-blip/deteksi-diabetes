@@ -1,5 +1,6 @@
 """
 Melatih model terbaik (Random Forest) lalu menyimpannya ke model.joblib.
+Instal dulu dependency training: pip install -r requirements-train.txt
 Cukup dijalankan sekali: python train_model.py
 Setelah itu jalankan web app: python app.py
 
