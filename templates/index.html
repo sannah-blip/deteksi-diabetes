@@ -7,46 +7,55 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <!-- Semua CSS ditulis di dalam <style> agar file tunggal mudah dijalankan.
+         Variabel warna & ukuran didefinisikan sekali di :root. -->
     <style>
+        /* ── Variabel global (design token) ──
+           Cukup ubah nilai di sini untuk mengganti tema seluruh halaman. */
         :root {
-            --primary: #0284c7;
-            --primary-dark: #0369a1;
-            --primary-light: #e0f2fe;
-            --success: #16a34a;
-            --warning: #d97706;
-            --danger: #dc2626;
-            --bg: #f8fafc;
-            --card-bg: #ffffff;
-            --text: #1e293b;
-            --text-muted: #64748b;
-            --border: #e2e8f0;
-            --radius: 12px;
+            --primary: #0284c7;        /* biru medis (warna utama) */
+            --primary-dark: #0369a1;   /* biru lebih gelap untuk hover */
+            --primary-light: #e0f2fe;  /* biru sangat muda untuk latar ikon */
+            --success: #16a34a;        /* hijau untuk status aman */
+            --warning: #d97706;        /* oranye untuk peringatan */
+            --danger: #dc2626;         /* merah untuk bahaya */
+            --bg: #f8fafc;             /* latar halaman (abu sangat muda) */
+            --card-bg: #ffffff;        /* latar kartu putih */
+            --text: #1e293b;           /* warna teks utama */
+            --text-muted: #64748b;     /* teks sekunder/abu */
+            --border: #e2e8f0;         /* warna garis batas */
+            --radius: 12px;            /* sudut membulat standar */
             --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
             --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
         }
 
+        /* Reset: hilangkan margin/padding bawaan browser,
+           box-sizing border-box agar padding tidak menambah lebar elemen. */
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
+        /* Gaya dasar seluruh halaman. */
         body {
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
             background: var(--bg);
             color: var(--text);
-            line-height: 1.6;
-            min-height: 100vh;
+            line-height: 1.6;        /* jarak antarbaris agar nyaman dibaca */
+            min-height: 100vh;       /* minimal setinggi layar */
         }
 
-        /* ── Navbar ── */
+        /* ── Navbar ──
+           position: sticky -> tetap di atas saat halaman di-scroll. */
         .navbar {
             background: var(--card-bg);
             border-bottom: 1px solid var(--border);
             position: sticky;
             top: 0;
-            z-index: 100;
+            z-index: 100;             /* pastikan navbar di atas konten lain */
             box-shadow: 0 1px 3px rgba(0,0,0,0.02);
         }
+        /* flex + space-between -> logo kiri, menu kanan. */
         .nav-container {
             max-width: 1100px;
-            margin: 0 auto;
+            margin: 0 auto;           /* konten di tengah halaman */
             padding: 1rem 1.5rem;
             display: flex;
             align-items: center;
@@ -82,7 +91,9 @@
             padding: 2.5rem 1.5rem;
         }
 
-        /* ── Hero Section ── */
+        /* ── Hero Section ──
+           Grid 2 kolom: teks di kiri, kartu statistik di kanan.
+           Di layar kecil (<=768px) berubah menjadi 1 kolom. */
         .hero {
             background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
             color: white;
@@ -90,11 +101,12 @@
             padding: 3.5rem 2.5rem;
             margin-bottom: 2.5rem;
             display: grid;
-            grid-template-columns: 1.2fr 0.8fr;
+            grid-template-columns: 1.2fr 0.8fr;  /* kiri lebih lebar */
             gap: 2rem;
             align-items: center;
             box-shadow: var(--shadow-lg);
         }
+        /* Responsive: tumpuk jadi satu kolom di layar HP. */
         @media(max-width: 768px) {
             .hero { grid-template-columns: 1fr; padding: 2rem 1.5rem; text-align: center; }
             .hero-stats { justify-content: center; }
@@ -126,22 +138,23 @@
         }
         .hero-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.2); }
 
+        /* Kartu statistik di hero (AUC & Recall). */
         .hero-stats {
             display: flex;
             gap: 1.5rem;
         }
         .stat-card {
-            background: rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.1);   /* transparan di atas gradien */
             border: 1px solid rgba(255,255,255,0.2);
-            backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);           /* efek kaca */
             padding: 1.25rem;
             border-radius: var(--radius);
-            flex: 1;
+            flex: 1;                              /* lebar sama rata */
         }
         .stat-card .num {
             font-size: 1.75rem;
             font-weight: 800;
-            color: #fef08a;
+            color: #fef08a;                       /* kuning muda agar menonjol */
         }
         .stat-card .label {
             font-size: 0.8rem;
@@ -165,6 +178,7 @@
             font-size: 0.95rem;
         }
 
+        /* Kartu putih seragam untuk form, hasil, dan feature importance. */
         .card {
             background: var(--card-bg);
             border: 1px solid var(--border);
@@ -174,7 +188,8 @@
             box-shadow: var(--shadow);
         }
 
-        /* ── Educational Grid ── */
+        /* ── Educational Grid ──
+           auto-fit + minmax -> otomatis 1/2/3 kolom sesuai lebar layar. */
         .edu-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -187,9 +202,9 @@
             border-radius: var(--radius);
             padding: 1.75rem;
             box-shadow: var(--shadow);
-            transition: transform 0.2s;
+            transition: transform 0.2s;   /* animasi saat hover */
         }
-        .edu-item:hover { transform: translateY(-3px); }
+        .edu-item:hover { transform: translateY(-3px); }  /* sedikit terangkat */
         .edu-item .icon-wrap {
             width: 48px; height: 48px;
             background: var(--primary-light);
@@ -204,6 +219,7 @@
         .edu-item p { font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; }
 
         /* ── Form Styling ── */
+        /* Grid 2 kolom untuk input; di HP menjadi 1 kolom. */
         .form-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -211,6 +227,7 @@
         }
         @media(max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
 
+        /* Satu field = label + hint + input + satuan. */
         .field { display: flex; flex-direction: column; gap: 0.35rem; }
         .field label {
             font-size: 0.85rem;
@@ -241,8 +258,9 @@
         .field input:focus {
             outline: none;
             border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);  /* cincin fokus biru */
         }
+        /* Satuan (mg/dL, mmHg, dll.) ditempel di kanan input. */
         .field .unit {
             position: absolute;
             right: 0.75rem;
@@ -253,16 +271,17 @@
             padding: 0.2rem 0.5rem;
             border-radius: 4px;
             border: 1px solid var(--border);
-            pointer-events: none;
+            pointer-events: none;   /* klik tembus ke input di bawahnya */
         }
 
+        /* Tombol aksi: prediksi (primary) & reset (secondary). */
         .btn-row {
             display: flex;
             gap: 1rem;
             margin-top: 2rem;
         }
         .btn {
-            flex: 1;
+            flex: 1;                /* kedua tombol sama lebar */
             padding: 0.85rem 1.5rem;
             border: none;
             border-radius: 8px;
@@ -278,11 +297,12 @@
         }
         .btn-primary { background: var(--primary); color: white; }
         .btn-primary:hover { background: var(--primary-dark); }
-        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }  /* saat loading */
         .btn-secondary { background: #f1f5f9; color: var(--text-muted); border: 1px solid var(--border); }
         .btn-secondary:hover { background: #e2e8f0; color: var(--text); }
 
-        /* ── Result Section ── */
+        /* ── Result Section ──
+           Tersembunyi awalnya; class .show ditambahkan oleh JS setelah prediksi. */
         #result { display: none; }
         #result.show { display: block; animation: fadeIn 0.4s ease-out; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
@@ -291,16 +311,17 @@
             text-align: center;
             padding: 1rem 0;
         }
+        /* Gauge melingkar: SVG ditumpuk di belakang angka probabilitas. */
         .gauge-wrap {
             position: relative;
             width: 180px; height: 180px;
             margin: 0 auto 1.5rem;
         }
-        .gauge-wrap svg { width: 180px; height: 180px; transform: rotate(-90deg); }
-        .gauge-track { fill: none; stroke: var(--border); stroke-width: 12; }
-        .gauge-prog { fill: none; stroke-width: 12; stroke-linecap: round; transition: stroke-dashoffset 1s ease-out, stroke 0.3s; }
+        .gauge-wrap svg { width: 180px; height: 180px; transform: rotate(-90deg); }  /* mulai dari atas */
+        .gauge-track { fill: none; stroke: var(--border); stroke-width: 12; }         /* lingkaran latar */
+        .gauge-prog { fill: none; stroke-width: 12; stroke-linecap: round; transition: stroke-dashoffset 1s ease-out, stroke 0.3s; }  /* progres */
         .gauge-center {
-            position: absolute; inset: 0;
+            position: absolute; inset: 0;   /* menutupi seluruh area gauge */
             display: flex; flex-direction: column;
             align-items: center; justify-content: center;
         }
@@ -314,6 +335,7 @@
             font-size: 0.85rem; font-weight: 600; margin-bottom: 1.5rem;
         }
 
+        /* Bar skala risiko 0-100% dengan gradien hijau -> merah. */
         .tbar-wrap { max-width: 400px; margin: 0 auto 1.5rem; }
         .tbar-track {
             height: 8px; border-radius: 4px;
@@ -323,13 +345,14 @@
         .tbar-marker {
             position: absolute; top: -6px;
             width: 4px; height: 20px; background: #1e293b; border-radius: 2px;
-            transition: left 0.8s ease-out;
+            transition: left 0.8s ease-out;  /* penanda bergerak halus */
         }
         .tbar-labels {
             display: flex; justify-content: space-between;
             font-size: 0.7rem; color: var(--text-muted); margin-top: 0.4rem;
         }
 
+        /* Kotak penjelasan hasil prediksi. */
         .result-explain {
             background: var(--bg);
             border: 1px solid var(--border);
@@ -344,7 +367,8 @@
         }
         .result-explain strong { color: var(--text); }
 
-        /* ── Feature Importance List ── */
+        /* ── Feature Importance List ──
+           Satu baris = nama fitur + bar proporsional + nilai persen. */
         .fi-list { display: flex; flex-direction: column; gap: 0.75rem; }
         .fi-row { display: flex; align-items: center; gap: 1rem; font-size: 0.9rem; }
         .fi-name { width: 180px; font-weight: 500; color: var(--text-muted); }
@@ -364,6 +388,7 @@
         .footer a { color: var(--primary); text-decoration: none; font-weight: 500; }
         .footer a:hover { text-decoration: underline; }
 
+        /* Spinner loading saat menunggu respons server. */
         .spinner {
             width: 18px; height: 18px;
             border: 2px solid rgba(255,255,255,0.3);
@@ -375,7 +400,8 @@
 </head>
 <body>
 
-    <!-- Navbar -->
+    <!-- ══════════ NAVBAR ══════════
+         Menu anchor (#edukasi, #deteksi, #faktor) melompat ke section terkait. -->
     <nav class="navbar">
         <div class="nav-container">
             <a href="#" class="logo">
@@ -392,7 +418,9 @@
 
     <div class="container">
 
-        <!-- Hero Section -->
+        <!-- ══════════ HERO ══════════
+             Judul utama + tombol CTA + kartu metrik model.
+             {{ model_auc }} dan {{ model_recall }} dikirim dari app.py. -->
         <header class="hero">
             <div>
                 <h1>Kenali Risiko Diabetes Sejak Dini</h1>
@@ -414,7 +442,8 @@
             </div>
         </header>
 
-        <!-- Edukasi Section -->
+        <!-- ══════════ EDUKASI ══════════
+             Tiga kartu statis: pengertian, gejala, dan pencegahan diabetes. -->
         <section id="edukasi" class="edu-grid">
             <div class="edu-item">
                 <div class="icon-wrap"><span class="material-icons-round">medical_information</span></div>
@@ -433,15 +462,19 @@
             </div>
         </section>
 
-        <!-- Form Deteksi -->
+        <!-- ══════════ FORM DETEKSI ══════════
+             Input dibuat otomatis dari daftar `features` yang dikirim app.py,
+             sehingga urutan & jumlah field selalu sama dengan model. -->
         <section id="deteksi" class="card">
             <div class="section-title" style="text-align: left; margin-bottom: 1.5rem;">
                 <h2>Formulir Cek Risiko Mandiri</h2>
                 <p>Masukkan data klinis Anda di bawah ini. Kosongkan atau isi 0 jika Anda tidak mengetahui nilai tes laboratorium tertentu.</p>
             </div>
 
+            <!-- id="predict-form" ditangkap JavaScript untuk submit via AJAX. -->
             <form id="predict-form">
                 <div class="form-grid">
+                    <!-- Mapping nama fitur -> ikon Material (hanya untuk tampilan). -->
                     {% set icons = {
                         'Pregnancies': 'pregnant_woman',
                         'Glucose': 'water_drop',
@@ -452,6 +485,7 @@
                         'DiabetesPedigreeFunction': 'family_restroom',
                         'Age': 'cake'
                     } %}
+                    <!-- Hints: penjelasan singkat istilah medis untuk pengguna awam. -->
                     {% set hints = {
                         'Pregnancies': 'Jumlah kehamilan (0 jika pria/tidak pernah)',
                         'Glucose': 'Kadar glukosa darah puasa (mg/dL)',
@@ -462,6 +496,8 @@
                         'DiabetesPedigreeFunction': 'Riwayat keluarga diabetes (skor riwayat)',
                         'Age': 'Usia Anda saat ini (tahun)'
                     } %}
+                    <!-- Loop: buat satu field untuk setiap fitur model.
+                         feature_info berisi label, min, max, step, satuan. -->
                     {% for f in features %}
                     <div class="field">
                         <label>
@@ -498,7 +534,9 @@
             </form>
         </section>
 
-        <!-- Hasil Analisis -->
+        <!-- ══════════ HASIL ANALISIS ══════════
+             Awalnya tersembunyi (CSS #result), lalu ditampilkan oleh JS
+             setelah server mengembalikan hasil prediksi. -->
         <div class="card" id="result">
             <div class="section-title" style="text-align: left; margin-bottom: 1.5rem;">
                 <h2>Hasil Analisis Risiko</h2>
@@ -506,6 +544,8 @@
             </div>
 
             <div class="result-box">
+                <!-- Gauge SVG: dua lingkaran (track + progress).
+                     stroke-dasharray/dashoffset diatur JS sesuai probabilitas. -->
                 <div class="gauge-wrap">
                     <svg viewBox="0 0 200 200">
                         <circle class="gauge-track" cx="100" cy="100" r="82"></circle>
@@ -541,27 +581,32 @@
             </div>
         </div>
 
-        <!-- Faktor Risiko Utama (Feature Importance) -->
+        <!-- ══════════ FEATURE IMPORTANCE ══════════
+             Menampilkan fitur mana yang paling berpengaruh menurut model.
+             max_imp = nilai importance terbesar, dipakai sebagai skala 100%. -->
         <section id="faktor" class="card">
             <div class="section-title" style="text-align: left; margin-bottom: 1.5rem;">
                 <h2>Faktor Risiko Paling Berpengaruh</h2>
                 <p>Parameter medis yang paling diperhitungkan oleh sistem dalam mendeteksi diabetes</p>
             </div>
             <div class="fi-list">
+                <!-- Ambil importance tertinggi, lalu urutkan fitur dari terbesar. -->
                 {% set max_imp = feature_importances.values()|list|sort|last %}
                 {% for name, imp in feature_importances.items()|sort(attribute='1', reverse=true) %}
                 <div class="fi-row">
                     <div class="fi-name">{{ feature_info[name].label }}</div>
                     <div class="fi-bar-bg">
+                        <!-- data-width dibaca JS untuk mengatur lebar bar (persen). -->
                         <div class="fi-bar" data-width="{{ (imp / max_imp * 100)|round(1) }}"></div>
                     </div>
+                    <!-- Nilai importance asli dalam persen. -->
                     <div class="fi-val">{{ "%.1f"|format(imp * 100) }}%</div>
                 </div>
                 {% endfor %}
             </div>
         </section>
 
-        <!-- Footer -->
+        <!-- ══════════ FOOTER ══════════ -->
         <footer class="footer">
             <p style="margin-bottom: 0.5rem; color: var(--text); font-weight: 500;">
                 <span class="material-icons-round" style="font-size: 16px; vertical-align: -3px; color: var(--warning);">warning</span>
@@ -576,80 +621,101 @@
     </div>
 
 <script>
+// ══════════ AMBIL ELEMEN HTML ══════════
+// Disimpan di variabel agar tidak perlu query DOM berulang kali.
 const form = document.getElementById('predict-form');
 const resultDiv = document.getElementById('result');
 const btnPredict = document.getElementById('btn-predict');
 const btnText = document.getElementById('btn-text');
+
+// Keliling lingkaran gauge: 2 * pi * r, dengan r = 82 (sesuai atribut SVG).
 const CIRC = 2 * Math.PI * 82; // ~515
 
+// ══════════ LEBAR BAR FEATURE IMPORTANCE ══════════
+// Nilai persen dari server disimpan di data-width, lalu diterapkan sebagai CSS.
 document.querySelectorAll('.fi-bar[data-width]').forEach((el) => {
     el.style.width = el.dataset.width + '%';
 });
 
+// ══════════ SUBMIT FORM (AJAX) ══════════
+// async -> kita menunggu respons server tanpa me-reload halaman.
 form.addEventListener('submit', async (e) => {
-    e.preventDefault();
+    e.preventDefault();  // cegah perilaku default form (reload halaman)
+
+    // Tampilkan status loading pada tombol.
     btnPredict.disabled = true;
     btnText.textContent = 'Menganalisis...';
     const spinner = document.createElement('span');
     spinner.className = 'spinner';
     btnPredict.prepend(spinner);
 
+    // Ambil semua isi form -> object { nama_fitur: angka }.
     const fd = new FormData(form);
     const data = {};
     for (const [k, v] of fd.entries()) data[k] = parseFloat(v);
 
     try {
+        // Kirim data ke endpoint Flask /predict dalam format JSON.
         const res = await fetch('/predict', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(data),
         });
-        const r = await res.json();
+        const r = await res.json();  // ubah respons menjadi object JS
         if (r.error) { alert('Terjadi kesalahan: ' + r.error); return; }
 
+        // Tampilkan kartu hasil (class .show -> display: block + animasi).
         resultDiv.classList.add('show');
 
-        // Gauge progress
+        // ── Gauge: ubah panjang busur sesuai probabilitas ──
         const ring = document.getElementById('gauge-ring');
+        // dashoffset 0 = lingkaran penuh; makin besar = makin pendek.
         const offset = CIRC - (CIRC * r.probability / 100);
         ring.style.stroke = r.risk_color;
         ring.style.strokeDashoffset = offset;
 
+        // Angka probabilitas di tengah gauge.
         document.getElementById('gauge-pct').textContent = r.probability + '%';
         document.getElementById('gauge-pct').style.color = r.risk_color;
 
+        // Label positif/negatif + warna sesuai tingkat risiko.
         document.getElementById('result-label').textContent = r.label;
         document.getElementById('result-label').style.color = r.risk_color;
 
+        // Badge tingkat risiko (Rendah/Sedang/Tinggi/Sangat Tinggi).
         const badge = document.getElementById('result-risk-badge');
-        badge.style.background = r.risk_color + '15';
+        badge.style.background = r.risk_color + '15';  // warna + alpha transparan
         badge.style.color = r.risk_color;
         badge.style.border = `1px solid ${r.risk_color}33`;
         document.getElementById('risk-text').textContent = 'Tingkat Risiko: ' + r.risk;
 
-        // Marker bar
+        // ── Penanda pada bar skala 0-100% ──
         document.getElementById('tbar-marker').style.left = Math.min(r.probability, 100) + '%';
 
-        // Explanation text
+        // ── Teks penjelasan hasil ──
         const explainDiv = document.getElementById('result-explain');
-        explainDiv.textContent = '';
+        explainDiv.textContent = '';  // bersihkan isi sebelumnya
         const iconEl = document.createElement('span');
         iconEl.className = 'material-icons-round';
         iconEl.style.color = r.risk_color;
         iconEl.style.verticalAlign = '-4px';
         iconEl.style.marginRight = '4px';
-        iconEl.textContent = r.prediction ? 'warning' : 'check_circle';
+        iconEl.textContent = r.prediction ? 'warning' : 'check_circle';  // ikon sesuai hasil
         explainDiv.appendChild(iconEl);
 
+        // Pesan berbeda untuk hasil positif vs negatif.
         const msgText = r.prediction
             ? ` Model mendeteksi probabilitas diabetes sebesar ${r.probability}% (di atas ambang batas ${r.threshold}%). Disarankan untuk segera berkonsultasi dengan dokter untuk pemeriksaan gula darah lanjutan.`
             : ` Model mendeteksi probabilitas diabetes sebesar ${r.probability}% (di bawah ambang batas ${r.threshold}%). Hasil menunjukkan risiko relatif rendah, namun tetap jaga pola hidup sehat dan pola makan seimbang.`;
         explainDiv.appendChild(document.createTextNode(msgText));
 
+        // Gulir otomatis ke kartu hasil.
         resultDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (err) {
+        // Error jaringan / server mati.
         alert('Gagal menghubungi server: ' + err.message);
     } finally {
+        // Selalu kembalikan tombol ke keadaan normal, baik sukses maupun gagal.
         btnPredict.disabled = false;
         btnText.textContent = 'Analisis Risiko Sekarang';
         const sp = btnPredict.querySelector('.spinner');
@@ -657,10 +723,11 @@ form.addEventListener('submit', async (e) => {
     }
 });
 
+// ══════════ RESET FORM ══════════
 function resetForm() {
-    form.reset();
-    resultDiv.classList.remove('show');
-    document.getElementById('gauge-ring').style.strokeDashoffset = CIRC;
+    form.reset();                              // kosongkan semua input
+    resultDiv.classList.remove('show');        // sembunyikan kartu hasil
+    document.getElementById('gauge-ring').style.strokeDashoffset = CIRC;  // reset gauge
 }
 </script>
 </body>

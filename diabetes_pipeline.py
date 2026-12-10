@@ -48,32 +48,34 @@ warnings.filterwarnings("ignore", category=FutureWarning)
 import matplotlib
 matplotlib.use("Agg")  # non-interactive backend, no GUI window
 
-import numpy as np
-import pandas as pd
-import matplotlib.pyplot as plt
-import seaborn as sns
+import numpy as np            # operasi numerik & array
+import pandas as pd           # baca CSV & manipulasi tabel
+import matplotlib.pyplot as plt  # membuat grafik
+import seaborn as sns         # heatmap korelasi
 
+# Fungsi bantu dari scikit-learn:
 from sklearn.model_selection import train_test_split, StratifiedKFold, cross_validate
-from sklearn.pipeline import Pipeline
-from sklearn.impute import SimpleImputer
-from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import Pipeline              # menggabungkan imputer + scaler + model
+from sklearn.impute import SimpleImputer           # mengisi data hilang (median)
+from sklearn.preprocessing import StandardScaler   # menyamakan skala fitur
 from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import (
+from sklearn.metrics import (                      # metrik evaluasi
     classification_report, confusion_matrix, roc_auc_score,
     roc_curve, precision_recall_curve, ConfusionMatrixDisplay,
     recall_score, precision_score, f1_score
 )
 
-import lightgbm as lgb
+import lightgbm as lgb  # gradient boosting (pembanding)
 
 # -- Config ----------------------------------------------------------
-RANDOM_STATE = 42
-TEST_SIZE = 0.20
-CV_FOLDS = 5
-USE_SMOTE = False  # Ubah ke True untuk mengaktifkan SMOTE
+RANDOM_STATE = 42   # seed agar hasil split & model bisa direproduksi
+TEST_SIZE = 0.20    # 20% data untuk test set
+CV_FOLDS = 5        # jumlah fold pada cross-validation
+USE_SMOTE = False   # Ubah ke True untuk mengaktifkan SMOTE
 
 # Kolom yang nilai 0-nya tidak masuk akal secara medis
+# (mis. glukosa 0 mg/dL atau tekanan darah 0 mmHg = data hilang)
 ZERO_INVALID_COLS = ["Glucose", "BloodPressure", "SkinThickness", "Insulin", "BMI"]
 
 
@@ -81,16 +83,17 @@ ZERO_INVALID_COLS = ["Glucose", "BloodPressure", "SkinThickness", "Insulin", "BM
 # 1. LOAD & INSPECT DATA
 # ════════════════════════════════════════════════════════════════════
 def load_data(path: str = "diabetes.csv") -> pd.DataFrame:
-    df = pd.read_csv(path)
+    """Membaca dataset dan menampilkan ringkasan awal (info & missing)."""
+    df = pd.read_csv(path)  # baca file CSV menjadi DataFrame
     print("=" * 60)
     print("DATASET INFO")
     print("=" * 60)
-    print(f"Shape: {df.shape}")
-    print(f"\nDistribusi Target (Outcome):\n{df['Outcome'].value_counts()}")
-    print(f"Rasio positif: {df['Outcome'].mean():.2%}")
+    print(f"Shape: {df.shape}")  # (jumlah baris, jumlah kolom)
+    print(f"\nDistribusi Target (Outcome):\n{df['Outcome'].value_counts()}")  # jumlah kelas 0 & 1
+    print(f"Rasio positif: {df['Outcome'].mean():.2%}")  # persentase penderita diabetes
     print(f"\nJumlah nilai 0 pada kolom yang seharusnya > 0:")
     for col in ZERO_INVALID_COLS:
-        n_zero = (df[col] == 0).sum()
+        n_zero = (df[col] == 0).sum()  # hitung banyaknya nilai 0
         print(f"  {col:30s}: {n_zero:3d} ({n_zero/len(df):.1%})")
     return df
 
@@ -119,8 +122,9 @@ def split_data(df: pd.DataFrame):
     Jika di-fit pada seluruh dataset, statistik test set "bocor" ke model
     -> evaluasi terlalu optimis (data leakage).
     """
-    X = df.drop("Outcome", axis=1)
-    y = df["Outcome"]
+    X = df.drop("Outcome", axis=1)  # semua fitur
+    y = df["Outcome"]              # target: 0 = tidak diabetes, 1 = diabetes
+    # stratify=y -> proporsi kelas di train & test sama seperti dataset asli
     X_train, X_test, y_train, y_test = train_test_split(
         X, y, test_size=TEST_SIZE, random_state=RANDOM_STATE, stratify=y
     )
@@ -145,17 +149,20 @@ def build_pipelines() -> dict:
     # Setiap pipeline HARUS punya instance imputer/scaler sendiri,
     # agar .fit() pada satu pipeline tidak menimpa statistik pipeline lain.
     def _make_steps():
+        # Imputer median: mengisi NaN dengan nilai tengah kolom (tahan outlier).
+        # Scaler: menyamakan skala agar Logistic Regression tidak berat sebelah.
         return [
             ("imputer", SimpleImputer(strategy="median")),
             ("scaler", StandardScaler()),
         ]
 
+    # Tiga model pembanding; nanti Random Forest yang dipakai di web app.
     pipelines = {
         "Logistic Regression": Pipeline(
             _make_steps() + [
                 ("model", LogisticRegression(
-                    class_weight="balanced",
-                    max_iter=1000,
+                    class_weight="balanced",  # beri bobot lebih ke kelas minoritas
+                    max_iter=1000,            # cukup iterasi agar model konvergen
                     random_state=RANDOM_STATE
                 ))
             ]
@@ -163,22 +170,22 @@ def build_pipelines() -> dict:
         "Random Forest": Pipeline(
             _make_steps() + [
                 ("model", RandomForestClassifier(
-                    n_estimators=200,
-                    class_weight="balanced",
+                    n_estimators=200,           # 200 pohon keputusan
+                    class_weight="balanced",    # tangani class imbalance
                     random_state=RANDOM_STATE,
-                    n_jobs=-1
+                    n_jobs=-1                   # pakai semua core CPU
                 ))
             ]
         ),
         "LightGBM": Pipeline(
             _make_steps() + [
                 ("model", lgb.LGBMClassifier(
-                    is_unbalance=True,
-                    n_estimators=200,
-                    learning_rate=0.05,
-                    num_leaves=31,
+                    is_unbalance=True,      # setara class_weight='balanced'
+                    n_estimators=200,       # 200 iterasi boosting
+                    learning_rate=0.05,     # langkah belajar kecil -> lebih stabil
+                    num_leaves=31,          # kompleksitas pohon
                     random_state=RANDOM_STATE,
-                    verbose=-1
+                    verbose=-1              # matikan log LightGBM
                 ))
             ]
         ),
@@ -222,15 +229,18 @@ def cross_validate_models(pipelines: dict, X_train, y_train) -> pd.DataFrame:
     print("CROSS-VALIDATION (Stratified 5-Fold)")
     print("=" * 60)
 
+    # Stratified K-Fold: data dibagi 5 lipatan, tiap lipatan menjaga rasio kelas.
     skf = StratifiedKFold(n_splits=CV_FOLDS, shuffle=True, random_state=RANDOM_STATE)
-    scoring = ["recall", "precision", "f1", "roc_auc"]
+    scoring = ["recall", "precision", "f1", "roc_auc"]  # metrik yang dihitung
     results = []
 
     for name, pipe in pipelines.items():
+        # cross_validate: latih & uji model di setiap fold secara otomatis.
         cv_results = cross_validate(
             pipe, X_train, y_train,
             cv=skf, scoring=scoring, return_train_score=False, n_jobs=-1
         )
+        # Rangkum rata-rata ± standar deviasi tiap metrik.
         row = {
             "Model": name,
             "Recall (CV)": f"{cv_results['test_recall'].mean():.3f} ± {cv_results['test_recall'].std():.3f}",
@@ -263,13 +273,15 @@ def find_optimal_threshold(pipe, X_val, y_val, model_name: str) -> float:
     PENTING: threshold dihitung pada validation set (bukan test set)
     agar evaluasi final pada test set tetap tidak bias.
     """
+    # Probabilitas model untuk kelas diabetes pada validation set.
     y_proba = pipe.predict_proba(X_val)[:, 1]
+    # Hitung titik-titik kurva ROC (FPR & TPR) untuk setiap threshold.
     fpr, tpr, thresholds = roc_curve(y_val, y_proba)
 
     # Youden's J = TPR - FPR -> titik terjauh dari garis diagonal ROC
     j_scores = tpr - fpr
-    best_idx = np.argmax(j_scores)
-    best_threshold = thresholds[best_idx]
+    best_idx = np.argmax(j_scores)          # index dengan J terbesar
+    best_threshold = thresholds[best_idx]   # threshold terbaik
 
     print(f"\n  Optimal threshold ({model_name}): {best_threshold:.3f}")
     print(f"  (Youden's J = {j_scores[best_idx]:.3f})")
@@ -395,24 +407,25 @@ def plot_feature_importance(trained: dict, feature_names: list):
         model = pipe.named_steps["model"]
 
         if hasattr(model, "coef_"):
-            # Logistic Regression — koefisien
+            # Logistic Regression — pakai koefisien (positif/negatif arah pengaruh)
             importance = model.coef_[0]
             label = "Coefficient (scaled)"
         else:
-            # Tree-based — feature importance
+            # Random Forest / LightGBM — feature_importances_ bawaan
             importance = model.feature_importances_
             label = "Importance"
 
-        # Sort by absolute value
+        # Urutkan berdasarkan nilai absolut (pengaruh terbesar di kanan)
         sorted_idx = np.argsort(np.abs(importance))
         sorted_names = [feature_names[i] for i in sorted_idx]
         sorted_imp = importance[sorted_idx]
 
+        # Warna merah = pengaruh positif, biru = pengaruh negatif.
         colors = ["#e74c3c" if v > 0 else "#3498db" for v in sorted_imp]
-        axes[idx].barh(sorted_names, sorted_imp, color=colors)
+        axes[idx].barh(sorted_names, sorted_imp, color=colors)  # bar horizontal
         axes[idx].set_xlabel(label)
         axes[idx].set_title(name)
-        axes[idx].axvline(0, color="black", linewidth=0.5)
+        axes[idx].axvline(0, color="black", linewidth=0.5)  # garis nol
 
         # Print top 3
         top3_idx = np.argsort(np.abs(importance))[::-1][:3]
@@ -432,12 +445,14 @@ def plot_feature_importance(trained: dict, feature_names: list):
 # ════════════════════════════════════════════════════════════════════
 def quick_eda(df: pd.DataFrame):
     """EDA singkat: distribusi fitur & korelasi."""
+    # 3x3 subplot: histogram tiap fitur dipisah per kelas Outcome.
     fig, axes = plt.subplots(3, 3, figsize=(14, 10))
     axes = axes.flatten()
     for i, col in enumerate(df.columns):
         if i >= 9:
             break
         ax = axes[i]
+        # groupby("Outcome"): bandingkan distribusi penderita vs bukan.
         df.groupby("Outcome")[col].hist(alpha=0.6, ax=ax, bins=25, legend=True)
         ax.set_title(col)
         ax.set_xlabel("")
@@ -446,7 +461,7 @@ def quick_eda(df: pd.DataFrame):
     fig.savefig("eda_distributions.png", dpi=150, bbox_inches="tight")
     plt.close(fig)
 
-    # Correlation heatmap
+    # Correlation heatmap: melihat hubungan antar fitur (nilai -1 s.d. 1).
     fig2, ax2 = plt.subplots(figsize=(10, 8))
     corr = df.corr(numeric_only=True)
     sns.heatmap(corr, annot=True, fmt=".2f", cmap="RdBu_r", center=0, ax=ax2)
